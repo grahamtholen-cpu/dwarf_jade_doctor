@@ -1,0 +1,132 @@
+'use client'
+
+import { useState } from 'react'
+import type { Result } from '@/lib/quiz'
+import { EmailCapture } from './EmailCapture'
+
+const GUIDE_LINK = process.env.NEXT_PUBLIC_GUIDE_LINK ?? 'https://diagnoseyourbonsai.com'
+
+function ConfidenceBadge({ confidence }: { confidence: string }) {
+  const label =
+    confidence === 'high' ? 'High confidence' : confidence === 'medium' ? 'Medium confidence' : 'Possible'
+  const style =
+    confidence === 'high'
+      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+      : confidence === 'medium'
+        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+        : 'bg-[var(--color-border)] text-[var(--color-muted)]'
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${style}`}
+    >
+      {label}
+    </span>
+  )
+}
+
+export function ResultsView({
+  result,
+  onRestart,
+  quizTitle,
+}: {
+  result: Result
+  onRestart: () => void
+  quizTitle: string
+}) {
+  const [emailSent, setEmailSent] = useState(false)
+
+  return (
+    <div className="animate-fade-in px-4 py-6 pb-10 max-w-lg mx-auto">
+      <div className="mb-8">
+        <p className="text-sm font-medium text-[var(--color-accent)] mb-1">
+          Diagnosis
+        </p>
+        <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--color-text)] leading-tight">
+          {result.label}
+        </h2>
+        <div className="mt-2">
+          <ConfidenceBadge confidence={result.confidence} />
+        </div>
+      </div>
+
+      <section className="space-y-6">
+        {result.cause && (
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted)] mb-1.5">
+              Likely cause
+            </h3>
+            <p className="text-[var(--color-text)] leading-relaxed">
+              {result.cause}
+            </p>
+          </div>
+        )}
+
+        {result.doToday && (
+          <div className="p-4 rounded-xl bg-[var(--color-accent-soft)] border border-[var(--color-border)]">
+            <h3 className="text-sm font-semibold text-[var(--color-accent)] mb-1.5">
+              Do this today
+            </h3>
+            <p className="text-[var(--color-text)] text-sm leading-relaxed">
+              {result.doToday}
+            </p>
+          </div>
+        )}
+
+        {result.doThisWeek && (
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted)] mb-1.5">
+              Do this this week
+            </h3>
+            <p className="text-[var(--color-text)] leading-relaxed">
+              {result.doThisWeek}
+            </p>
+          </div>
+        )}
+
+        {result.prevention && (
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted)] mb-1.5">
+              Prevention
+            </h3>
+            <p className="text-[var(--color-text)] leading-relaxed">
+              {result.prevention}
+            </p>
+          </div>
+        )}
+      </section>
+
+      <div className="mt-10 pt-8 border-t border-[var(--color-border)]">
+        {!emailSent ? (
+          <EmailCapture
+            onSuccess={() => setEmailSent(true)}
+            cta="Send me the full recovery plan + checklist"
+          />
+        ) : (
+          <div className="space-y-4 animate-fade-in">
+            <p className="text-sm text-[var(--color-muted)]">
+              Check your inbox for the recovery plan and checklist.
+            </p>
+            <a
+              href={GUIDE_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block w-full text-center px-4 py-3.5 rounded-xl bg-[var(--color-accent)] text-white font-semibold hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 focus:ring-offset-[var(--color-bg)]"
+            >
+              Get the full Dwarf Jade Care Guide
+            </a>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-8">
+        <button
+          type="button"
+          onClick={onRestart}
+          className="text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors"
+        >
+          Start over
+        </button>
+      </div>
+    </div>
+  )
+}
